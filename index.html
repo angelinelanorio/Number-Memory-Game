@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 NUMBER MEMORY · Simon Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="game-container">
+    <h1>🧠 NUMBER MEMORY</h1>
+    <div class="sub">🔊 Simon says: remember the sequence!</div>
+    <div class="display-panel">
+        <div class="sequence-box" id="sequenceDisplay">⚡</div>
+        <div class="status" id="statusMsg">Press START to play</div>
+        <div class="score-board">
+            <div class="score-item">🎯 SCORE: <span id="scoreValue">0</span></div>
+            <div class="score-item">🏆 BEST: <span id="bestScore">0</span></div>
+        </div>
+    </div>
+    <div class="buttons">
+        <button id="startBtn">▶ START GAME</button>
+        <button id="resetBtn">🔄 RESET</button>
+    </div>
+    <div class="number-panel" id="numberPad">
+        <button class="num-btn" data-num="1">1</button>
+        <button class="num-btn" data-num="2">2</button>
+        <button class="num-btn" data-num="3">3</button>
+        <button class="num-btn" data-num="4">4</button>
+    </div>
+    <div class="message">
+        💡 Watch the sequence, then click numbers in the same order. Each correct round adds +1 number!
+    </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
