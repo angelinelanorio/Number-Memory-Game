@@ -2,36 +2,245 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🧠 NUMBER MEMORY · Simon Game</title>
-    <link rel="stylesheet" href="style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>🎮 MEMORY GAMES · Choose Your Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0f1a 0%, #0f172a 50%, #1e1b2e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Poppins', 'Inter', system-ui, sans-serif;
+            padding: 20px;
+        }
+
+        .menu-container {
+            max-width: 700px;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(16px);
+            border-radius: 3rem;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #38bdf8, #a855f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: 2px;
+        }
+
+        .subhead {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #334155;
+            display: inline-block;
+        }
+
+        .games-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .game-card {
+            background: linear-gradient(145deg, #0f172a, #0a0f1a);
+            border-radius: 2rem;
+            padding: 1.3rem 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            border: 1px solid #1e293b;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            border-color: #38bdf8;
+            box-shadow: 0 15px 30px rgba(56, 189, 248, 0.2);
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+        }
+
+        .game-card:active {
+            transform: translateY(2px);
+        }
+
+        .game-info {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+        }
+
+        .game-icon {
+            font-size: 3rem;
+            width: 75px;
+            height: 75px;
+            background: rgba(56, 189, 248, 0.1);
+            border-radius: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #334155;
+        }
+
+        .game-text {
+            text-align: left;
+        }
+
+        .game-name {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #38bdf8;
+            letter-spacing: 1px;
+        }
+
+        .game-desc {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        .preview-badge {
+            font-size: 0.7rem;
+            background: #1e293b;
+            padding: 4px 12px;
+            border-radius: 20px;
+            color: #7dd3fc;
+            display: inline-block;
+            margin-top: 6px;
+        }
+
+        .play-arrow {
+            font-size: 2rem;
+            color: #38bdf8;
+            opacity: 0.6;
+            transition: all 0.2s;
+        }
+
+        .game-card:hover .play-arrow {
+            opacity: 1;
+            transform: translateX(5px);
+        }
+
+        .footer-note {
+            margin-top: 1.5rem;
+            font-size: 0.7rem;
+            color: #475569;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .footer-note span {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Tablet optimization */
+        @media (min-width: 600px) and (max-width: 1024px) {
+            .menu-container {
+                max-width: 750px;
+                padding: 2.5rem;
+            }
+            h1 {
+                font-size: 2.8rem;
+            }
+            .game-name {
+                font-size: 1.8rem;
+            }
+            .game-icon {
+                width: 85px;
+                height: 85px;
+                font-size: 3.5rem;
+            }
+            .game-card {
+                padding: 1.5rem 2rem;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .menu-container {
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+            .game-name {
+                font-size: 1.3rem;
+            }
+            .game-icon {
+                width: 55px;
+                height: 55px;
+                font-size: 2.2rem;
+            }
+            .game-card {
+                padding: 1rem 1.2rem;
+            }
+            .game-info {
+                gap: 0.8rem;
+            }
+        }
+    </style>
 </head>
 <body>
-<div class="game-container">
-    <h1>🧠 NUMBER MEMORY</h1>
-    <div class="sub">🔊 Simon says: remember the sequence!</div>
-    <div class="display-panel">
-        <div class="sequence-box" id="sequenceDisplay">⚡</div>
-        <div class="status" id="statusMsg">Press START to play</div>
-        <div class="score-board">
-            <div class="score-item">🎯 SCORE: <span id="scoreValue">0</span></div>
-            <div class="score-item">🏆 BEST: <span id="bestScore">0</span></div>
+    <div class="menu-container">
+        <h1>🎮 MEMORY GAMES</h1>
+        <div class="subhead">Choose your game</div>
+
+        <div class="games-grid">
+            <!-- NUMBER MEMORY CARD -->
+            <div class="game-card" onclick="location.href='number-memory/index.html'">
+                <div class="game-info">
+                    <div class="game-icon">🔢</div>
+                    <div class="game-text">
+                        <div class="game-name">NUMBER MEMORY</div>
+                        <div class="game-desc">Simon says: remember the sequence!</div>
+                        <div class="preview-badge">⭐ numbers 1-9 · classic memory</div>
+                    </div>
+                </div>
+                <div class="play-arrow">▶</div>
+            </div>
+
+            <!-- SNAKE GAME CARD -->
+            <div class="game-card" onclick="location.href='snake-game/index.html'">
+                <div class="game-info">
+                    <div class="game-icon">🐍</div>
+                    <div class="game-text">
+                        <div class="game-name">SNAKE GAME</div>
+                        <div class="game-desc">Power-ups edition · eat & grow!</div>
+                        <div class="preview-badge">⚡ speed boost · 🛡️ shield · 🐢 slow time</div>
+                    </div>
+                </div>
+                <div class="play-arrow">▶</div>
+            </div>
+        </div>
+
+        <div class="footer-note">
+            <span>🎮 tap any game to start</span>
+            <span>🏆 best scores saved locally</span>
+            <span>📱 works on tablet & mobile</span>
         </div>
     </div>
-    <div class="buttons">
-        <button id="startBtn">▶ START GAME</button>
-        <button id="resetBtn">🔄 RESET</button>
-    </div>
-    <div class="number-panel" id="numberPad">
-        <button class="num-btn" data-num="1">1</button>
-        <button class="num-btn" data-num="2">2</button>
-        <button class="num-btn" data-num="3">3</button>
-        <button class="num-btn" data-num="4">4</button>
-    </div>
-    <div class="message">
-        💡 Watch the sequence, then click numbers in the same order. Each correct round adds +1 number!
-    </div>
-</div>
-<script src="script.js"></script>
 </body>
 </html>
