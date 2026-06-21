@@ -12,6 +12,13 @@
     <h1>🧠 NUMBER MEMORY</h1>
     <div class="sub">🔊 Simon says: remember the sequence!</div>
     
+    <!-- DIFFICULTY SELECTOR -->
+    <div class="difficulty-selector">
+        <button class="diff-btn easy active" data-diff="easy">🟢 EASY</button>
+        <button class="diff-btn medium" data-diff="medium">🟡 MEDIUM</button>
+        <button class="diff-btn hard" data-diff="hard">🔴 HARD</button>
+    </div>
+    
     <div class="display-panel">
         <div class="sequence-box" id="sequenceDisplay">⚡</div>
         <div class="status" id="statusMsg">Press START to play</div>
@@ -23,11 +30,12 @@
     
     <div class="buttons">
         <button id="startBtn">▶ START GAME</button>
-        <button id="replayHintBtn">💡 HINT (-2 score)</button>
+        <button id="hintBtn">💡 HINT (-2 score)</button>
         <button id="resetBtn">🔄 RESET</button>
     </div>
     
     <div class="number-panel" id="numberPad">
+        <!-- Numbers 1-9, but only 1-3 will be visible in Easy mode -->
         <button class="num-btn" data-num="1">1</button>
         <button class="num-btn" data-num="2">2</button>
         <button class="num-btn" data-num="3">3</button>
@@ -39,9 +47,9 @@
         <button class="num-btn" data-num="9">9</button>
     </div>
     
-    <div class="message">
-        💡 Watch the sequence, then click numbers in the same order. Each correct round adds +1 number!<br>
-        ⚠️ Using HINT shows the next number but deducts 2 points.
+    <div class="message" id="gameMessage">
+        💡 Watch the sequence, then click numbers in the same order.<br>
+        <span id="difficultyInfo">🟢 EASY: Numbers 1-3 only!</span>
     </div>
 </div>
 <script src="script.js"></script>

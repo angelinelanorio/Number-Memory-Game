@@ -2,27 +2,41 @@
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     
-    canvas.width = 450;
-    canvas.height = 450;
+    // ===== RESIZE CANVAS =====
+    function resizeCanvas() {
+        const container = canvas.parentElement;
+        const containerWidth = container.clientWidth - 20;
+        const containerHeight = container.clientHeight - 80;
+        const size = Math.min(containerWidth, containerHeight, 580);
+        
+        canvas.width = size;
+        canvas.height = size;
+        canvas.style.width = size + 'px';
+        canvas.style.height = size + 'px';
+    }
     
-    const GRID_SIZE = 20;
+    resizeCanvas();
+    
+    const GRID_SIZE = 15;
     const CELL_SIZE = canvas.width / GRID_SIZE;
     
-    let snake = [{x: 10, y: 10}];
+    let snake = [{x: 7, y: 7}];
     let direction = {x: 1, y: 0};
     let nextDirection = {x: 1, y: 0};
-    let normalFood = {x: 15, y: 10};
+    let normalFood = {x: 10, y: 7};
     let specialFood = null;
     let specialFoodTimer = null;
     let powerups = [];
-    let powerupFoodTimer = null;  // Timer para sa power-up foods
+    let powerupFoodTimer = null;
     let score = 0;
     let level = 1;
     let lives = 3;
+    let maxLives = 3;
     let bestScore = localStorage.getItem('snakeBest') ? parseInt(localStorage.getItem('snakeBest')) : 0;
     let gameLoop = null;
     let isGameRunning = false;
     let isPaused = false;
+    let isGameOver = false;
     
     let obstacles = [];
     let activePowerups = { speed: false, slow: false, shield: false };
@@ -111,7 +125,6 @@
         }
     }
     
-    // SPECIAL FOOD - 6 seconds timer
     function generateSpecialFood() {
         if (specialFoodTimer) clearTimeout(specialFoodTimer);
         
@@ -140,7 +153,6 @@
         }, 6000);
     }
     
-    // POWER-UP FOODS - 6 seconds timer
     function generateNormalPowerup() {
         if (powerups.length >= 2) return;
         
@@ -433,6 +445,7 @@
     function draw() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         
+        // Grid
         ctx.strokeStyle = '#1e293b';
         ctx.lineWidth = 0.5;
         for (let i = 0; i <= GRID_SIZE; i++) {
@@ -445,11 +458,13 @@
             ctx.stroke();
         }
         
+        // Obstacles
         obstacles.forEach(obs => {
             ctx.fillStyle = '#ef4444';
             ctx.fillRect(obs.x * CELL_SIZE, obs.y * CELL_SIZE, CELL_SIZE - 1, CELL_SIZE - 1);
         });
         
+        // Snake
         snake.forEach((segment, index) => {
             const gradient = ctx.createLinearGradient(segment.x * CELL_SIZE, segment.y * CELL_SIZE, (segment.x + 1) * CELL_SIZE, (segment.y + 1) * CELL_SIZE);
             if (index === 0) {
@@ -468,25 +483,29 @@
             }
         });
         
-        ctx.fillStyle = '#ef4444';
+        // Normal Food
         ctx.shadowBlur = 8;
         ctx.shadowColor = '#ef4444';
+        ctx.fillStyle = '#ef4444';
         ctx.beginPath();
         ctx.arc(normalFood.x * CELL_SIZE + CELL_SIZE/2, normalFood.y * CELL_SIZE + CELL_SIZE/2, CELL_SIZE/2 - 2, 0, Math.PI * 2);
         ctx.fill();
+        ctx.shadowBlur = 0;
         ctx.fillStyle = 'white';
         ctx.font = `${CELL_SIZE - 8}px Arial`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('🍎', normalFood.x * CELL_SIZE + CELL_SIZE/2, normalFood.y * CELL_SIZE + CELL_SIZE/2);
         
+        // Special Food
         if (specialFood) {
-            ctx.fillStyle = specialFood.color;
             ctx.shadowBlur = 8;
             ctx.shadowColor = specialFood.color;
+            ctx.fillStyle = specialFood.color;
             ctx.beginPath();
             ctx.arc(specialFood.x * CELL_SIZE + CELL_SIZE/2, specialFood.y * CELL_SIZE + CELL_SIZE/2, CELL_SIZE/2 - 2, 0, Math.PI * 2);
             ctx.fill();
+            ctx.shadowBlur = 0;
             ctx.fillStyle = 'white';
             ctx.font = `${CELL_SIZE - 8}px Arial`;
             ctx.textAlign = 'center';
@@ -494,8 +513,8 @@
             ctx.fillText(specialFood.emoji, specialFood.x * CELL_SIZE + CELL_SIZE/2, specialFood.y * CELL_SIZE + CELL_SIZE/2);
         }
         
+        // Powerups
         ctx.shadowBlur = 0;
-        
         powerups.forEach(pu => {
             let color = pu.type === 'speed' ? '#f59e0b' : (pu.type === 'slow' ? '#22c55e' : '#3b82f6');
             ctx.fillStyle = color;
@@ -511,54 +530,77 @@
         });
     }
     
+    // ===== FIXED: GAME UPDATE WITH LIVES =====
     function gameUpdate() {
-        if (!isGameRunning || isPaused) return;
+        if (!isGameRunning || isPaused || isGameOver) return;
         
         direction = {...nextDirection};
         
         const head = snake[0];
         const newHead = { x: head.x + direction.x, y: head.y + direction.y };
         
+        // ===== CHECK WALL COLLISION =====
         if (newHead.x < 0 || newHead.x >= GRID_SIZE || newHead.y < 0 || newHead.y >= GRID_SIZE) {
+            // Check if shield is active
             if (activePowerups.shield) {
+                // Shield saves you!
                 activePowerups.shield = false;
                 updatePowerupUI();
-                gameStatus.innerText = "🛡️ Shield saved you!";
-                setTimeout(() => gameStatus.innerText = `Level ${level}: ${levelThresholds[level]?.description}`, 1500);
+                gameStatus.innerText = "🛡️ Shield saved you from wall!";
+                setTimeout(() => {
+                    if (gameStatus.innerText.includes("saved you")) 
+                        gameStatus.innerText = `Level ${level}: ${levelThresholds[level]?.description}`;
+                }, 1500);
                 return;
             }
-            gameOver();
+            
+            // ===== LOSE A LIFE =====
+            loseLife();
             return;
         }
         
+        // ===== CHECK OBSTACLE COLLISION =====
         if (obstacles.some(obs => obs.x === newHead.x && obs.y === newHead.y)) {
             if (activePowerups.shield) {
                 activePowerups.shield = false;
                 updatePowerupUI();
                 gameStatus.innerText = "🛡️ Shield blocked obstacle!";
-                setTimeout(() => gameStatus.innerText = `Level ${level}: ${levelThresholds[level]?.description}`, 1500);
+                setTimeout(() => {
+                    if (gameStatus.innerText.includes("blocked")) 
+                        gameStatus.innerText = `Level ${level}: ${levelThresholds[level]?.description}`;
+                }, 1500);
                 return;
             }
-            gameOver();
+            
+            // ===== LOSE A LIFE =====
+            loseLife();
             return;
         }
         
+        // ===== CHECK SELF COLLISION =====
         if (snake.some(segment => segment.x === newHead.x && segment.y === newHead.y)) {
             if (activePowerups.shield) {
                 activePowerups.shield = false;
                 updatePowerupUI();
-                gameStatus.innerText = "🛡️ Shield saved you!";
-                setTimeout(() => gameStatus.innerText = `Level ${level}: ${levelThresholds[level]?.description}`, 1500);
+                gameStatus.innerText = "🛡️ Shield saved you from yourself!";
+                setTimeout(() => {
+                    if (gameStatus.innerText.includes("saved you")) 
+                        gameStatus.innerText = `Level ${level}: ${levelThresholds[level]?.description}`;
+                }, 1500);
                 return;
             }
-            gameOver();
+            
+            // ===== LOSE A LIFE =====
+            loseLife();
             return;
         }
         
+        // ===== MOVE SNAKE =====
         snake.unshift(newHead);
         
         let ateFood = false;
         
+        // Check normal food
         if (newHead.x === normalFood.x && newHead.y === normalFood.y) {
             score += 1;
             scoreSpan.innerText = score;
@@ -576,6 +618,7 @@
             if (Math.random() < 0.2) generateNormalPowerup();
         }
         
+        // Check special food
         if (specialFood && newHead.x === specialFood.x && newHead.y === specialFood.y) {
             if (specialFood.type === 'grape') {
                 score += specialFood.points;
@@ -614,7 +657,7 @@
             snake.pop();
         }
         
-        // POWER-UP COLLECTION - may timer clear
+        // Check powerups
         for (let i = 0; i < powerups.length; i++) {
             if (newHead.x === powerups[i].x && newHead.y === powerups[i].y) {
                 applyPowerup(powerups[i].type);
@@ -625,7 +668,6 @@
                 }, 1500);
                 powerups.splice(i, 1);
                 
-                // CLEAR TIMER dahil nakain na ang power-up food
                 if (powerupFoodTimer) clearTimeout(powerupFoodTimer);
                 break;
             }
@@ -634,8 +676,44 @@
         draw();
     }
     
+    // ===== NEW: LOSE LIFE FUNCTION =====
+    function loseLife() {
+        lives--;
+        livesSpan.innerText = lives;
+        gameStatus.innerText = `💥 Collision! ${lives} lives remaining 💥`;
+        
+        // Reset snake position
+        snake = [{x: 7, y: 7}];
+        direction = {x: 1, y: 0};
+        nextDirection = {x: 1, y: 0};
+        
+        // Clear powerups
+        if (specialFoodTimer) clearTimeout(specialFoodTimer);
+        specialFood = null;
+        if (powerupFoodTimer) clearTimeout(powerupFoodTimer);
+        powerups = [];
+        
+        // Reset food position
+        generateNormalFood();
+        
+        // Check if game over
+        if (lives <= 0) {
+            gameOver();
+        } else {
+            // Show message and continue
+            setTimeout(() => {
+                if (!isGameOver) {
+                    gameStatus.innerText = `Level ${level}: ${levelThresholds[level]?.description}`;
+                }
+            }, 1500);
+            draw();
+        }
+    }
+    
+    // ===== FIXED: GAME OVER =====
     function gameOver() {
         isGameRunning = false;
+        isGameOver = true;
         if (gameLoop) clearInterval(gameLoop);
         if (specialFoodTimer) clearTimeout(specialFoodTimer);
         if (powerupFoodTimer) clearTimeout(powerupFoodTimer);
@@ -650,27 +728,41 @@
         restartGame();
     };
     
+    // ===== FIXED: RESTART GAME =====
     function restartGame() {
         if (gameLoop) clearInterval(gameLoop);
         if (specialFoodTimer) clearTimeout(specialFoodTimer);
         if (powerupFoodTimer) clearTimeout(powerupFoodTimer);
         
-        snake = [{x: 10, y: 10}];
+        // Reset all powerup timers
+        Object.keys(powerupTimers).forEach(key => {
+            if (powerupTimers[key]) {
+                clearTimeout(powerupTimers[key]);
+                powerupTimers[key] = null;
+            }
+        });
+        
+        // Reset game state
+        snake = [{x: 7, y: 7}];
         direction = {x: 1, y: 0};
         nextDirection = {x: 1, y: 0};
         score = 0;
         level = 1;
-        lives = 3;
+        lives = 3;  // <- RESET LIVES TO 3
         specialFood = null;
         powerups = [];
+        isGameOver = false;
+        
+        // Reset powerups
+        Object.keys(activePowerups).forEach(key => {
+            activePowerups[key] = false;
+        });
+        updatePowerupUI();
+        
+        // Reset UI
         scoreSpan.innerText = score;
         levelNumSpan.innerText = level;
         livesSpan.innerText = lives;
-        
-        Object.keys(activePowerups).forEach(key => {
-            activePowerups[key] = false;
-            if (powerupTimers[key]) clearTimeout(powerupTimers[key]);
-        });
         
         loadLevelConfig();
         generateNormalFood();
@@ -702,7 +794,7 @@
     function handleKey(e) {
         const keysToPrevent = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'W', 's', 'S', 'a', 'A', 'd', 'D', ' '];
         if (keysToPrevent.includes(e.key)) { e.preventDefault(); }
-        if (!isGameRunning || isPaused) return;
+        if (!isGameRunning || isPaused || isGameOver) return;
         
         const key = e.key;
         const newDir = {...direction};
@@ -728,6 +820,70 @@
     restartBtn.addEventListener('click', restartGame);
     pauseBtn.addEventListener('click', togglePause);
     
+    // ===== RESIZE CANVAS ON WINDOW RESIZE =====
+    window.addEventListener('resize', () => {
+        resizeCanvas();
+        draw();
+    });
+    
+    // ===== TOUCH / SWIPE CONTROLS =====
+    let touchStartX = 0, touchStartY = 0;
+    let isSwiping = false;
+    
+    canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        const touch = e.touches[0];
+        const rect = canvas.getBoundingClientRect();
+        touchStartX = touch.clientX - rect.left;
+        touchStartY = touch.clientY - rect.top;
+        isSwiping = true;
+    }, { passive: false });
+    
+    canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (!isSwiping || !isGameRunning || isPaused || isGameOver) return;
+        
+        const touch = e.touches[0];
+        const rect = canvas.getBoundingClientRect();
+        const x = touch.clientX - rect.left;
+        const y = touch.clientY - rect.top;
+        const deltaX = x - touchStartX;
+        const deltaY = y - touchStartY;
+        
+        if (Math.abs(deltaX) < 15 && Math.abs(deltaY) < 15) return;
+        
+        isSwiping = false;
+        
+        const newDir = {...direction};
+        if (Math.abs(deltaX) > Math.abs(deltaY)) {
+            if (deltaX > 0 && direction.x !== -1) {
+                newDir.x = 1; newDir.y = 0;
+            } else if (deltaX < 0 && direction.x !== 1) {
+                newDir.x = -1; newDir.y = 0;
+            }
+        } else {
+            if (deltaY > 0 && direction.y !== -1) {
+                newDir.x = 0; newDir.y = 1;
+            } else if (deltaY < 0 && direction.y !== 1) {
+                newDir.x = 0; newDir.y = -1;
+            }
+        }
+        nextDirection = newDir;
+    }, { passive: false });
+    
+    canvas.addEventListener('touchend', () => { 
+        isSwiping = false; 
+    });
+    
+    // ===== SPACE BAR FOR PAUSE =====
+    window.addEventListener('keydown', (e) => {
+        if (e.key === ' ' || e.key === 'Space') {
+            e.preventDefault();
+            togglePause();
+        }
+    });
+    
+    // Initialize
     loadLevelConfig();
     generateNormalFood();
     draw();

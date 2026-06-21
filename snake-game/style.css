@@ -5,6 +5,11 @@
     user-select: none;
 }
 
+html, body {
+    height: 100%;
+    overflow-x: hidden;
+}
+
 body {
     background: linear-gradient(135deg, #0f172a 0%, #0a0f1a 100%);
     min-height: 100vh;
@@ -13,57 +18,70 @@ body {
     align-items: center;
     font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
     margin: 0;
-    padding: 20px;
-    overflow: hidden;
+    padding: 10px;
+    overflow-y: auto;
 }
 
-/* MAIN LAYOUT */
+/* ===== MAIN LAYOUT - MAS WIDE ===== */
 .main-layout {
     display: flex;
     gap: 20px;
-    max-width: 1050px;
+    max-width: 1200px;
     width: 100%;
     margin: 0 auto;
-    height: 90vh;
-    max-height: 680px;
+    height: auto;
+    min-height: 85vh;
+    max-height: 95vh;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
 }
 
-/* ========== LEFT PANEL: DASHBOARD (MAS COMPACT) ========== */
+/* ========== LEFT PANEL - MAS COMPACT ========== */
 .dashboard-panel {
     background: rgba(15, 23, 42, 0.95);
     backdrop-filter: blur(12px);
     border-radius: 1.2rem;
-    padding: 0.8rem;
+    padding: 0.8rem 1rem;
     border: 1px solid rgba(56, 189, 248, 0.3);
     box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5);
     width: 280px;
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    height: 100%;
+    height: auto;
+    min-height: 400px;
+    max-height: 90vh;
+    overflow-y: auto;
 }
 
-/* BACK BUTTON - MASA MAAIKLING WIDTH */
+.dashboard-panel::-webkit-scrollbar {
+    width: 3px;
+}
+.dashboard-panel::-webkit-scrollbar-thumb {
+    background: #38bdf8;
+    border-radius: 10px;
+}
+
 .back-btn {
     background: #334155;
     color: #cbd5e1;
     border: none;
-    padding: 4px 10px;
+    padding: 6px 14px;
     border-radius: 1.5rem;
-    font-size: 0.65rem;
+    font-size: 0.8rem;
     cursor: pointer;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     display: inline-block;
     font-weight: bold;
     transition: all 0.2s;
     width: auto;
     text-align: center;
+    touch-action: manipulation;
 }
 
-.back-btn:hover {
-    background: #475569;
-    color: #38bdf8;
-    transform: translateY(-1px);
+.back-btn:active {
+    transform: scale(0.95);
 }
 
 .game-title {
@@ -75,7 +93,7 @@ body {
 }
 
 .game-title h2 {
-    font-size: 1.2rem;
+    font-size: 1.5rem;
     background: linear-gradient(135deg, #38bdf8, #a855f7);
     -webkit-background-clip: text;
     background-clip: text;
@@ -83,45 +101,45 @@ body {
 }
 
 .snake-icon, .bolt-icon {
-    font-size: 1.2rem;
+    font-size: 1.5rem;
 }
 
 .sub {
     color: #94a3b8;
-    font-size: 0.55rem;
+    font-size: 0.75rem;
     text-align: center;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
 }
 
 /* Level Panel */
 .level-panel {
     background: #0a0f1a;
-    border-radius: 0.8rem;
-    padding: 0.5rem;
-    margin-bottom: 8px;
+    border-radius: 0.6rem;
+    padding: 0.6rem 0.8rem;
+    margin-bottom: 5px;
     border: 1px solid #1e293b;
 }
 
 .level-badge {
-    font-size: 0.75rem;
+    font-size: 0.9rem;
     font-weight: bold;
     color: #f59e0b;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
     text-align: center;
 }
 
 .level-badge span {
-    font-size: 1rem;
+    font-size: 1.1rem; 
     color: #38bdf8;
     margin-left: 4px;
 }
 
 .level-progress {
     background: #1e293b;
-    border-radius: 0.8rem;
-    height: 6px;
+    border-radius: 0.6rem;
+    height: 8px;
     overflow: hidden;
-    margin: 4px 0;
+    margin: 3px 0;
 }
 
 .progress-bar {
@@ -129,11 +147,11 @@ body {
     height: 100%;
     width: 0%;
     transition: width 0.3s ease;
-    border-radius: 0.8rem;
+    border-radius: 0.6rem;
 }
 
 .level-goal {
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     color: #94a3b8;
     text-align: center;
 }
@@ -146,60 +164,62 @@ body {
 /* Score Panel */
 .score-panel {
     background: #0a0f1a;
-    border-radius: 0.8rem;
-    padding: 0.4rem 0.6rem;
-    margin-bottom: 8px;
+    border-radius: 0.6rem;
+    padding: 0.5rem 0.8rem;
+    margin-bottom: 5px;
     border: 1px solid #1e293b;
     display: flex;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 2px;
 }
 
 .score-item {
     color: #cbd5e1;
     font-weight: bold;
-    font-size: 0.7rem;
+    font-size: 0.9rem;
 }
 
 .score-item span {
     color: #38bdf8;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     margin-left: 4px;
 }
 
-/* Power-ups Dashboard */
+/* Power-ups */
 .powerup-dashboard {
     background: #0a0f1a;
-    border-radius: 0.8rem;
-    padding: 0.5rem;
-    margin-bottom: 8px;
+    border-radius: 0.6rem;
+    padding: 0.5rem 0.8rem;
+    margin-bottom: 5px;
     border: 1px solid #1e293b;
 }
 
 .powerup-dashboard h3 {
     color: #38bdf8;
-    font-size: 0.65rem;
-    margin-bottom: 6px;
+    font-size: 0.8rem;
+    margin-bottom: 4px;
     text-align: center;
 }
 
 .powerup-list {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 3px;
 }
 
 .powerup-card {
     background: #1e293b;
-    border-radius: 0.6rem;
-    padding: 4px 8px;
+    border-radius: 0.5rem;
+    padding: 5px 10px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     border: 1px solid #334155;
 }
 
 .powerup-icon {
-    font-size: 1rem;
+    font-size: 1.1rem;
 }
 
 .powerup-info {
@@ -207,22 +227,20 @@ body {
 }
 
 .powerup-name {
-    font-size: 0.6rem;
+    font-size: 0.7rem;
     font-weight: bold;
     color: #cbd5e1;
 }
 
 .powerup-status {
-    font-size: 0.5rem;
+    font-size: 0.6rem;
     color: #94a3b8;
 }
 
-/* Active powerup styles */
 .powerup-card.active-speed {
     background: #f59e0b;
     border-color: #fbbf24;
 }
-
 .powerup-card.active-speed .powerup-name,
 .powerup-card.active-speed .powerup-status {
     color: #0f172a;
@@ -232,7 +250,6 @@ body {
     background: #22c55e;
     border-color: #4ade80;
 }
-
 .powerup-card.active-slow .powerup-name,
 .powerup-card.active-slow .powerup-status {
     color: #0f172a;
@@ -242,86 +259,86 @@ body {
     background: #3b82f6;
     border-color: #60a5fa;
 }
-
 .powerup-card.active-shield .powerup-name,
 .powerup-card.active-shield .powerup-status {
     color: white;
 }
 
-/* BONUS INFO - MAS COMPACT */
+/* Bonus Info */
 .bonus-info {
     background: #0a0f1a;
-    border-radius: 0.6rem;
-    padding: 5px;
-    margin-bottom: 8px;
+    border-radius: 0.5rem;
+    padding: 6px 8px;
+    margin-bottom: 4px;
     border: 1px solid #334155;
 }
 
 .bonus-title {
-    font-size: 0.6rem;
+    font-size: 0.7rem;
     font-weight: bold;
     color: #f59e0b;
     text-align: center;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
 }
 
 .bonus-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: 2px;
     justify-content: center;
 }
 
 .bonus-item {
-    font-size: 0.5rem;
+    font-size: 0.6rem;
     color: #94a3b8;
     background: #1e293b;
-    padding: 2px 6px;
-    border-radius: 0.8rem;
+    padding: 2px 8px;
+    border-radius: 0.6rem;
 }
 
 /* Controls */
 .controls-dashboard {
     display: flex;
-    gap: 8px;
-    margin-bottom: 8px;
+    gap: 6px;
+    margin-bottom: 4px;
 }
 
 .controls-dashboard button {
     flex: 1;
     background: #1e293b;
     border: none;
-    padding: 5px;
+    padding: 8px 14px;
     border-radius: 1.5rem;
     color: #cbd5e1;
     font-weight: bold;
     cursor: pointer;
     font-family: inherit;
     border: 1px solid #334155;
-    font-size: 0.65rem;
+    font-size: 0.8rem;
+    touch-action: manipulation;
+    min-height: 40px;
 }
 
-.controls-dashboard button:hover {
-    background: #334155;
-    color: #38bdf8;
+.controls-dashboard button:active {
+    transform: scale(0.95);
 }
 
 .keyboard-hint {
     color: #475569;
-    font-size: 0.55rem;
+    font-size: 0.65rem;
     text-align: center;
-    margin: 4px 0;
-    padding: 4px;
+    margin: 3px 0;
+    padding: 3px;
     background: #0a0f1a;
     border-radius: 1.5rem;
 }
 
-/* ========== RIGHT PANEL: GAME AREA ========== */
+/* ========== RIGHT PANEL: GAME AREA - MAS MALAKI ========== */
 .game-area-panel {
     background: rgba(10, 15, 26, 0.8);
     backdrop-filter: blur(10px);
     border-radius: 1.2rem;
-    padding: 0.8rem;
+    padding: 0.8rem 1rem;
     border: 1px solid rgba(56, 189, 248, 0.3);
     box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5);
     flex: 1;
@@ -329,54 +346,62 @@ body {
     flex-direction: column;
     align-items: center;
     position: relative;
-    height: 100%;
+    height: auto;
+    min-width: 350px;
+    max-width: 700px;
+    min-height: 520px;
 }
 
 .game-status-bar {
     width: 100%;
     text-align: center;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
 }
 
 .status {
     color: #38bdf8;
-    font-size: 0.65rem;
+    font-size: 0.7rem;
     font-weight: bold;
     background: #0a0f1a;
     display: inline-block;
-    padding: 3px 12px;
+    padding: 3px 14px;
     border-radius: 1.5rem;
     border: 1px solid #1e293b;
 }
 
 .lives-display {
-    margin-top: 8px;
+    margin-top: 6px;
     color: #ef4444;
-    font-size: 0.65rem;
+    font-size: 0.7rem;
     font-weight: bold;
     background: #0a0f1a;
-    padding: 3px 10px;
+    padding: 3px 12px;
     border-radius: 1.5rem;
     border: 1px solid #ef4444;
 }
 
 .lives-display span {
     color: #ef4444;
-    font-size: 0.85rem;
+    font-size: 0.9rem;
 }
 
+/* ===== CANVAS - MAS MALAKI ===== */
 canvas {
     background: #0a0f1a;
-    border-radius: 0.8rem;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    border-radius: 1rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
     display: block;
-    margin: 0 auto;
+    margin: 4px auto;
     cursor: pointer;
-    width: 450px;
-    height: 450px;
+    touch-action: none;
+    width: 100%;
+    max-width: 580px;
+    max-height: 580px;
+    aspect-ratio: 1/1;
+    border: 2px solid #1e293b;
 }
 
-/* Game Over Overlay */
+/* Overlays */
 .game-over-overlay {
     position: absolute;
     top: 0;
@@ -394,48 +419,47 @@ canvas {
 .game-over-content {
     text-align: center;
     background: #0f172a;
-    padding: 0.8rem 1.2rem;
+    padding: 1rem 1.5rem;
     border-radius: 1.2rem;
     border: 1px solid #38bdf8;
 }
 
 .game-over-content h2 {
     color: #ef4444;
-    font-size: 1rem;
-    margin-bottom: 5px;
+    font-size: 1.1rem;
+    margin-bottom: 4px;
 }
 
 .game-over-content p {
     color: #cbd5e1;
     margin: 4px 0;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
 }
 
 .game-over-content span {
     color: #38bdf8;
-    font-size: 1rem;
+    font-size: 1.1rem;
     font-weight: bold;
 }
 
 .game-over-content button {
     background: #1e293b;
     border: none;
-    padding: 4px 12px;
+    padding: 6px 14px;
     border-radius: 1.5rem;
     color: #cbd5e1;
     font-weight: bold;
     cursor: pointer;
     margin: 6px 3px;
     border: 1px solid #334155;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
+    touch-action: manipulation;
 }
 
-.game-over-content button:hover {
-    background: #334155;
-    color: #38bdf8;
+.game-over-content button:active {
+    transform: scale(0.95);
 }
 
-/* Pause Overlay */
 .pause-overlay {
     position: absolute;
     top: 0;
@@ -453,18 +477,190 @@ canvas {
 .pause-content {
     text-align: center;
     background: #0f172a;
-    padding: 0.8rem 1.5rem;
+    padding: 1rem 1.5rem;
     border-radius: 1.2rem;
     border: 1px solid #f59e0b;
 }
 
 .pause-content h2 {
     color: #f59e0b;
-    font-size: 1rem;
+    font-size: 1.1rem;
 }
 
 .pause-content p {
     color: #94a3b8;
     margin-top: 4px;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
+}
+
+/* ===== RESPONSIVE - MAS WIDE ===== */
+@media (max-width: 900px) {
+    .main-layout {
+        max-width: 100%;
+        gap: 12px;
+    }
+    
+    .game-area-panel {
+        max-width: 550px;
+        min-height: 450px;
+    }
+    
+    canvas {
+        max-width: 480px;
+        max-height: 480px;
+    }
+}
+
+@media (max-width: 768px) {
+    .main-layout {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        min-height: auto;
+        max-height: none;
+        padding: 4px;
+    }
+    
+    .dashboard-panel {
+        width: 100%;
+        max-width: 420px;
+        max-height: none;
+        min-height: auto;
+        order: 2;
+        padding: 0.6rem;
+    }
+    
+    .game-area-panel {
+        width: 100%;
+        max-width: 460px;
+        min-height: auto;
+        order: 1;
+        padding: 0.6rem;
+    }
+    
+    canvas {
+        max-width: 420px;
+        max-height: 420px;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 4px;
+    }
+    
+    .game-area-panel {
+        padding: 0.4rem;
+        max-width: 100%;
+        min-height: auto;
+    }
+    
+    canvas {
+        max-width: 340px;
+        max-height: 340px;
+    }
+    
+    .dashboard-panel {
+        padding: 0.4rem;
+    }
+    
+    .game-title h2 {
+        font-size: 1rem;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+    .main-layout {
+        gap: 15px;
+    }
+    
+    .dashboard-panel {
+        width: 230px;
+    }
+    
+    .game-area-panel {
+        max-width: 550px;
+        min-height: 450px;
+    }
+    
+    canvas {
+        max-width: 480px;
+        max-height: 480px;
+    }
+}
+
+/* Landscape phones */
+@media (max-height: 500px) and (orientation: landscape) {
+    .main-layout {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        gap: 8px;
+        min-height: auto;
+        max-height: 98vh;
+        padding: 4px;
+    }
+    
+    .dashboard-panel {
+        width: 170px;
+        max-height: 95vh;
+        padding: 0.3rem 0.5rem;
+        min-height: auto;
+        overflow-y: auto;
+    }
+    
+    .game-area-panel {
+        padding: 0.3rem;
+        max-width: 380px;
+        min-height: auto;
+        min-width: 200px;
+    }
+    
+    canvas {
+        max-width: 320px;
+        max-height: 320px;
+    }
+    
+    .powerup-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+    
+    .powerup-card {
+        flex: 1;
+        min-width: 45px;
+    }
+    
+    .controls-dashboard button {
+        padding: 3px 6px;
+        font-size: 0.5rem;
+        min-height: 24px;
+    }
+    
+    .bonus-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+    
+    .game-title h2 {
+        font-size: 0.9rem;
+    }
+    
+    .snake-icon, .bolt-icon {
+        font-size: 0.9rem;
+    }
+}
+
+/* Touch optimization */
+@media (hover: none) and (pointer: coarse) {
+    .controls-dashboard button:hover {
+        transform: none;
+    }
+    
+    .game-over-content button:hover {
+        transform: none;
+    }
+    
+    canvas {
+        cursor: default;
+    }
 }
